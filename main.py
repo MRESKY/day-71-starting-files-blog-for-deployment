@@ -289,19 +289,34 @@ MAIL_APP_PW = os.environ.get("PASSWORD_KEY")
 def contact():
     if request.method == "POST":
         data = request.form
-        send_email(data["name"], data["email"], data["phone"], data["message"])
-        return render_template("contact.html", msg_sent=True)
+        try:
+            send_email(data["name"], data["email"], data["phone"], data["message"])
+            return render_template("contact.html", msg_sent=True)
+        except Exception as e:
+            # sementara tampilkan error di console
+            print("Email error:", e)
+            return render_template("contact.html", msg_sent=False, error=str(e))
     return render_template("contact.html", msg_sent=False)
 
 
 def send_email(name, email, phone, message):
-    email_message = f"Subject: New Message\n\nName: {name}\nEmail: {email}\nPhone: {phone}\nMessage: {message}"
+    email_message = f"""\
+From: {MAIL_ADDRESS}
+To: {MAIL_ADDRESS}
+Subject: New Message from {name}
+
+Name: {name}
+Email: {email}
+Phone: {phone}
+Message:
+{message}
+"""
     with smtplib.SMTP("smtp.gmail.com", 587) as connection:
         connection.starttls()
         connection.login(MAIL_ADDRESS, MAIL_APP_PW)
         connection.sendmail(
             from_addr=MAIL_ADDRESS,
-            to_addrs=MAIL_ADDRESS,  # dikirim ke inbox kamu sendiri
+            to_addrs=MAIL_ADDRESS,
             msg=email_message
         )
 
